@@ -1,0 +1,967 @@
+% Number of Solutions of Equations over Finite Fields
+% Baptiste Arnaudo -- expository note, originally written 2022--2023
+% LaTeX source reconstructed in December 2026 from the compiled PDF,
+% with mathematical corrections applied (see review_notes.md for the list).
+\documentclass[11pt]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[a4paper,text={15cm,22.5cm},centering]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage{stmaryrd}        % \llbracket \rrbracket
+\usepackage[dvipsnames]{xcolor}
+\usepackage{graphicx}
+\graphicspath{{../figures/}}
+\usepackage[colorlinks,linkcolor=MidnightBlue,citecolor=MidnightBlue,urlcolor=MidnightBlue]{hyperref}
+\usepackage[capitalise,noabbrev]{cleveref}
+
+% ---------------------------------------------------------------------------
+% Theorem environments: one shared counter, numbered within sections
+% ---------------------------------------------------------------------------
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{theoremA}{Theorem A}
+\newtheorem*{theoremB}{Theorem B}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+
+% ---------------------------------------------------------------------------
+% Notation
+% ---------------------------------------------------------------------------
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\U}{\mathbb{U}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\Fq}{\mathbb{F}_q}
+\newcommand{\dual}[1]{\widehat{#1}}
+\newcommand{\Gh}{\widehat{G}}
+\newcommand{\ip}[2]{\langle #1, #2\rangle}
+\newcommand{\leg}[1]{\left(\frac{#1}{p}\right)}
+\newcommand{\legd}{\left(\frac{\cdot}{p}\right)}
+\newcommand{\ii}{\mathrm{i}}
+\newcommand{\ee}{\mathrm{e}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\intint}[2]{\llbracket #1, #2 \rrbracket}
+\renewcommand{\epsilon}{\varepsilon}
+
+\title[Solutions of equations over finite fields]{Number of solutions of equations\\ over finite fields}
+\author{Baptiste Arnaudo}
+% \address{...}
+% \email{...}
+% \date{Written 2022--2023; revised December 2026.}
+% \subjclass[2020]{Primary 11T24; Secondary 11D41, 11T23, 43A25}
+% \keywords{Characters of finite abelian groups, discrete Fourier transform,
+% Gauss sums, diagonal equations, Weil bound, Fermat equation over finite fields}
+
+\begin{document}
+
+\begin{abstract}
+This expository note presents how to estimate (and, in some cases, compute exactly!) the number of solutions of equations of the form $a_1x_1^{r_1}+\dots+a_nx_n^{r_n}=0$ over $\Fp$ using the duality of finite abelian groups and the discrete Fourier transform. It also presents a second, more flexible method, which shows that for every $k\in\N^*$ the Fermat equation $x^k+y^k=z^k$ has a solution with $xyz\neq 0$ in every finite field $\Fq$ with $q\geq k^4+4$.
+\end{abstract}
+
+\maketitle
+
+
+% ===========================================================================
+\section{Introduction}
+% ===========================================================================
+
+The purpose of this note is to show how the duality of finite abelian groups
+can be used to estimate, and sometimes compute exactly, the number of
+solutions of an algebraic equation in a finite field. The method is
+classical \cite{Weil49,IrelandRosen}: one writes the indicator function of
+$\{0\}$ as an average of \textit{characters}, which turns a counting problem into a sum of exponential sums (here Gauss sums) whose absolute value is known. 
+To fix ideas, \cref{fig:curves} shows what the solution set of such an equation looks like over $\Fp$.
+The code generating all the figures of this note is available at
+\url{https://github.com/ArnaudoB/Number-of-solutions-of-equations-over-finite-fields}.
+
+% ---------------------------------------------------------------------------
+% FIGURE curves: solutions of x^2+y^2=1 and x^3+y^3=1 in F_103^2, as dots on a grid
+% ---------------------------------------------------------------------------
+\begin{figure}[ht]
+  \centering
+  \includegraphics{solutions_2_103.pdf}\hfill
+  \includegraphics{solutions_3_103.pdf}
+  \caption{The solutions $(x,y)\in\F_{103}^2$ of $x^2+y^2=1$ (left, $N=104$ points) and of $x^3+y^3=1$ (right, $N=114$ points). Each dot is a solution; residues are drawn as integers $0,\dots,102$. The points look scattered, yet their number is close to $p$, as the results of this note predict.}\label{fig:curves}
+\end{figure}
+
+\subsection*{Main results}
+The first result concerns diagonal equations over a prime field. It is the
+affine form of a theorem of Weil \cite{Weil49}.
+
+\begin{theoremA}[\cref{thm:diag,thm:weil,prop:quadric}]
+Let $p$ be an odd prime, $a_1,\dots,a_n\in\Fp^*$, $r_1,\dots,r_n\in\N^*$, and
+let $N$ be the number of solutions in $\Fp^n$ of
+$a_1x_1^{r_1}+\dots+a_nx_n^{r_n}=0$. Then
+\[
+  \bigl|N-p^{n-1}\bigr|\le(p-1)p^{\frac n2-1}\prod_{i=1}^n\bigl(\gcd(r_i,p-1)-1\bigr).
+\]
+For $r_1=\dots=r_n=2$, $N$ is given by an explicit formula, which shows that
+the bound is attained.
+\end{theoremA}
+
+The second result uses a different and more flexible method, due in this
+form to Babai \cite{Babai}, which bounds the number of solutions of
+$x_1+x_2+x_3=a$ with each $x_i$ in a prescribed subset of a finite abelian
+group in terms of the Fourier coefficients of these subsets.
+
+\begin{theoremB}[\cref{thm:fermat}]
+Let $k\in\N^*$ and let $\Fq$ be a finite field with $q\ge k^4+4$. Then the
+equation $x^k+y^k=z^k$ has a solution in $\Fq$ with $xyz\neq0$.
+\end{theoremB}
+
+For prime fields this goes back to Schur \cite{Schur16}, whose argument is
+combinatorial. Its proof here only needs the absolute value of Gauss sums,
+and therefore works over every finite field.
+
+\subsection*{Organisation}
+\Cref{sec:characters} recalls orthogonality of characters and the Fourier
+transform on a finite abelian group. \Cref{sec:gauss} proves that Gauss sums
+have absolute value $\sqrt q$. \Cref{sec:diagonal} proves Theorem~A and
+\cref{sec:fermat} proves Theorem~B. \Cref{sec:comments} explains how the
+results of \cref{sec:diagonal} extend to arbitrary finite fields, and the
+appendix collects facts on the Legendre symbol.
+
+\subsection*{References}
+General background on characters and the discrete Fourier transform can be
+found in \cite[Ch.~VI]{Serre} and \cite{Peyre}; the material of
+\cref{sec:characters,sec:gauss,sec:diagonal} is also treated in
+\cite{Untrau} and in problem form in \cite{Arnaudies}.
+
+% ===========================================================================
+\section{Characters of finite abelian groups}\label{sec:characters}
+% ===========================================================================
+
+\begin{definition}[Characters and dual of a group]
+Let $G$ be a group. A \emph{character} of $G$ is a group homomorphism
+$\chi : G \to (\C^*,\times)$. The \emph{dual} of $G$, denoted $\Gh$, is the
+set of characters of $G$. Equipped with pointwise multiplication, it is an
+abelian group, whose neutral element is the trivial character $\chi_0\equiv 1$.
+\end{definition}
+
+\begin{definition}
+If $G$ is a finite group, we write $\C[G]$ for the set of functions from $G$
+to $\C$. It is a $\C$-vector space of dimension $|G|$.
+\end{definition}
+
+From now on, $G$ denotes a finite abelian group of cardinality $n$.
+
+\begin{proposition}\label{prop:cyclic}
+For every $\chi\in\Gh$, we have $\chi(G)\subset\U_n$, the group of $n$-th
+roots of unity. In particular $\overline{\chi}=\chi^{-1}$.
+If moreover $G$ is cyclic with generator $x_0$, then for $0\le j\le n-1$ the
+map
+\[
+  \chi_j : G \to \C^*,\qquad x_0^{k} \mapsto \ee^{2\ii\pi jk/n}\quad(0\le k\le n-1)
+\]
+is a character, and $\Gh = \{\chi_j \mid 0\le j\le n-1\}$.
+\end{proposition}
+
+\begin{proof}
+For all $x\in G$ we have $x^n=e_G$, hence for all $\chi\in\Gh$,
+$\chi(x)^n=\chi(x^n)=\chi(e_G)=1$.
+If $G$ is cyclic with generator $x_0$, any $\chi\in\Gh$ is determined by
+$\chi(x_0)$, which is an $n$-th root of unity, hence equal to
+$\ee^{2\ii\pi j/n}$ for some $j\in\intint{0}{n-1}$; conversely each $\chi_j$
+is a well-defined homomorphism.
+\end{proof}
+
+\begin{remark}
+For $G$ cyclic we obtain $\Gh\simeq\Z/n\Z\simeq G$. The (non-canonical)
+isomorphism $\Gh\simeq G$ still holds when $G$ is merely finite abelian, by the
+structure theorem for finite abelian groups; \textbf{we take this for granted}
+(see e.g.\ \cite[Ch.~VI, \S1]{Serre}). In particular $|\Gh|=|G|$.
+\end{remark}
+
+\begin{proposition}
+For $f,g\in\C[G]$, set
+\[
+  \ip{f}{g} = \frac{1}{|G|}\sum_{x\in G} f(x)\overline{g(x)}.
+\]
+This is a Hermitian inner product on $\C[G]$. We write $\|f\|=\sqrt{\ip{f}{f}}$.
+\end{proposition}
+
+\begin{lemma}\label{lem:sumchar}
+If $\chi\in\Gh$, then
+\begin{equation}\label{eq:sumchar}
+  \sum_{x\in G}\chi(x)=
+  \begin{cases}
+    |G| & \text{if } \chi=\chi_0,\\
+    0   & \text{otherwise.}
+  \end{cases}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+If $\chi=\chi_0$ the result is clear. If $\chi\neq\chi_0$, there
+exists $g_0\in G$ with $\chi(g_0)\neq 1$. Since $x\mapsto g_0x$ is a bijection
+of $G$,
+\[
+  \sum_{x\in G}\chi(x)=\sum_{x\in G}\chi(g_0x)=\chi(g_0)\sum_{x\in G}\chi(x),
+\]
+and since $\chi(g_0)\neq1$ we get $\sum_{x\in G}\chi(x)=0$.
+\end{proof}
+
+\begin{theorem}[Orthogonality of characters]\label{thm:orth}
+$\Gh$ is an orthonormal basis of $\C[G]$ for the inner product above.
+\end{theorem}
+
+\begin{proof}
+
+If $\chi,\psi\in\Gh$, then $\chi\overline{\psi}=\chi\psi^{-1}\in\Gh$, and
+it is trivial if and only if $\chi=\psi$; applying \cref{lem:sumchar} to
+$\chi\overline\psi$ gives $\ip{\chi}{\psi}=1$ if $\chi=\psi$ and $0$ otherwise.
+An orthonormal family is linearly independent, and
+$|\Gh|=|G|=\dim\C[G]$, so $\Gh$ is an orthonormal basis of $\C[G]$.
+\end{proof}
+
+\begin{corollary}\label{cor:dual-orth}
+For $x\in G$,
+\begin{equation}\label{eq:dual-orth}
+  \sum_{\chi\in\Gh}\chi(x)=
+  \begin{cases}
+    |G| & \text{if } x=e_G,\\
+    0   & \text{otherwise.}
+  \end{cases}
+\end{equation}
+In other words, $x\mapsto\frac{1}{|G|}\sum_{\chi\in\Gh}\chi(x)$ is the
+indicator function of $\{e_G\}$.
+\end{corollary}
+
+\begin{proof}
+The map $\hat x:\chi\mapsto\chi(x)$ is a character of the finite abelian group
+$\Gh$, so by \cref{lem:sumchar} applied to $\Gh$ the sum equals $|\Gh|=|G|$ if
+$\hat x$ is trivial and $0$ otherwise. It remains to see that $\hat x$ is
+trivial only for $x=e_G$, i.e.\ that characters separate points. Let
+$\delta_{e}\in\C[G]$ be the indicator of $\{e_G\}$. By \cref{thm:orth},
+$\delta_e=\sum_\chi c_\chi\chi$ for some $c_\chi\in\C$. If $\chi(x)=1$ for every
+$\chi$, then $\delta_e(x)=\sum_\chi c_\chi=\delta_e(e_G)=1$, so $x=e_G$.
+\end{proof}
+
+This observation will be used repeatedly: it is what converts a counting
+problem into a sum of characters.
+
+\begin{corollary}\label{cor:expansion}
+For every $f\in\C[G]$, $f=\sum_{\chi\in\Gh}\ip{f}{\chi}\,\chi$.
+\end{corollary}
+
+This leads to the definition of the Fourier transform.
+
+\begin{definition}[Fourier transform]
+The \emph{Fourier transform} is the linear map
+\[
+  \mathcal{F}:\C[G]\to\C[\Gh],\qquad f\mapsto\hat f,
+  \qquad\text{where}\quad
+  \hat f(\chi)=|G|\,\ip{f}{\overline{\chi}}=\sum_{x\in G}f(x)\chi(x).
+\]
+We equip $\C[\Gh]$ with the inner product
+$\ip{u}{v}=\frac{1}{|\Gh|}\sum_{\chi\in\Gh}u(\chi)\overline{v(\chi)}$ and the
+associated norm.
+\end{definition}
+
+\begin{proposition}[Inverse transform]\label{prop:inverse}
+For every $f\in\C[G]$,
+\[
+  f=\frac{1}{|G|}\sum_{\chi\in\Gh}\hat f(\chi)\,\chi^{-1}.
+\]
+\end{proposition}
+
+\begin{proof}
+By \cref{cor:expansion}, $f=\sum_\chi\ip{f}{\chi}\chi
+=\frac{1}{|G|}\sum_\chi\hat f(\overline\chi)\,\chi$; the change of variables
+$\chi\mapsto\overline\chi=\chi^{-1}$ gives the result.
+\end{proof}
+
+\begin{lemma}[Parseval]\label{lem:parseval}
+For every $f\in\C[G]$, $\|\hat f\|=\sqrt{|G|}\,\|f\|$. In particular, if
+$A\subset G$ and $f_A$ denotes its indicator function, then
+$\|f_A\|^2=|A|/|G|$, hence $\|\hat f_A\|^2=|A|$, i.e.\
+$\sum_{\chi\in\Gh}|\hat f_A(\chi)|^2=|G|\,|A|$.
+\end{lemma}
+
+\begin{proof}
+Since $\Gh$ is an orthonormal basis and $\chi\mapsto\overline\chi$ is a
+bijection of $\Gh$,
+\[
+  \|\hat f\|^2=\frac{1}{|G|}\sum_{\chi\in\Gh}|G|^2\,|\ip{f}{\overline\chi}|^2
+  =|G|\sum_{\chi\in\Gh}|\ip{f}{\chi}|^2=|G|\,\|f\|^2.\qedhere
+\]
+\end{proof}
+
+% ===========================================================================
+\section{Gauss sums}\label{sec:gauss}
+% ===========================================================================
+
+We now focus on a finite field $\Fq$, where $q$ is a prime power. There are
+two group structures, $(\Fq,+)$ and $(\Fq^*,\times)$, hence two kinds of
+characters: \emph{additive characters}, elements of $\dual{(\Fq,+)}$, and
+\emph{multiplicative characters}, elements of $\dual{(\Fq^*,\times)}$. We
+denote multiplicative characters by $\chi$ and additive characters by $\psi$;
+$\chi_0$ and $\psi_0$ are the trivial ones. We abbreviate
+$\dual{\Fq}=\dual{(\Fq,+)}$ and $\dual{\Fq^*}=\dual{(\Fq^*,\times)}$.
+
+\begin{definition}[Gauss sums]
+If $\chi\in\dual{\Fq^*}$ and $\psi\in\dual{\Fq}$, the \emph{Gauss sum}
+associated with $\chi$ and $\psi$ is
+\[
+  G(\chi,\psi)=\sum_{x\in\Fq^*}\chi(x)\psi(x).
+\]
+\end{definition}
+
+Note that $G(\chi_0,\psi_0)=q-1$, that $G(\chi_0,\psi)=-1$ if $\psi\neq\psi_0$
+(by \cref{lem:sumchar} applied to $(\Fq,+)$), and that $G(\chi,\psi_0)=0$ if
+$\chi\neq\chi_0$ (by \cref{lem:sumchar} applied to $\Fq^*$).
+
+From now on, we extend every \textbf{nontrivial} multiplicative character
+$\chi$ to a function $\tilde\chi$ on $\Fq$ (still written $\chi$) by setting
+$\tilde\chi(0)=0$. This allows us to view $G(\chi,\psi)$ as
+$\mathcal F(\tilde\chi)(\psi)$, where $\mathcal F$ is the Fourier transform on
+$\C[\Fq]$, and to state:
+
+\begin{proposition}
+For every nontrivial $\chi\in\dual{\Fq^*}$,
+\[
+  \chi=\frac1q\sum_{\psi\in\dual{\Fq}}G(\chi,\overline{\psi})\,\psi.
+\]
+\end{proposition}
+
+\begin{proof}
+Applying \cref{prop:inverse} to $\tilde\chi$ gives
+\[
+  \chi=\frac1q\sum_{\psi}\hat\chi(\psi)\psi^{-1},\qquad
+  \hat\chi(\psi)=\sum_{x\in\Fq}\tilde\chi(x)\psi(x)=G(\chi,\psi).
+\]
+The result
+follows from the change of variables $\psi\mapsto\psi^{-1}=\overline\psi$.
+\end{proof}
+
+\begin{theorem}[Absolute value of Gauss sums]\label{thm:gauss}
+If $\chi\in\dual{\Fq^*}$ and $\psi\in\dual{\Fq}$ are both
+\textbf{nontrivial}, then $|G(\chi,\psi)|=\sqrt q$.
+\end{theorem}
+
+\begin{proof}
+Using $\overline{\chi(y)}=\chi(y^{-1})$ and $\overline{\psi(y)}=\psi(-y)$,
+\begin{align*}
+  |G(\chi,\psi)|^2
+  &=\sum_{x\in\Fq^*}\chi(x)\psi(x)\,\overline{\sum_{y\in\Fq^*}\chi(y)\psi(y)}
+  =\sum_{y\in\Fq^*}\sum_{x\in\Fq^*}\chi(xy^{-1})\psi(x-y)\\
+  &=\sum_{y\in\Fq^*}\sum_{u\in\Fq^*}\chi(u)\psi\bigl(y(u-1)\bigr),
+\end{align*}
+where we substituted $x=uy$. Exchanging the sums and isolating $u=1$,
+\[
+  |G(\chi,\psi)|^2
+  =\sum_{u\in\Fq^*}\chi(u)\sum_{y\in\Fq^*}\psi\bigl(y(u-1)\bigr)
+  =q-1+\sum_{u\neq1}\chi(u)\sum_{y\in\Fq^*}\psi\bigl(y(u-1)\bigr).
+\]
+For $u\neq1$, $y\mapsto y(u-1)$ is a bijection of $\Fq^*$, and
+$\sum_{z\in\Fq^*}\psi(z)=-\psi(0)=-1$ by \cref{lem:sumchar} since $\psi\neq\psi_0$.
+Hence, using $\sum_{u\in\Fq^*}\chi(u)=0$ (again \cref{lem:sumchar}, since
+$\chi\neq\chi_0$),
+\[
+  |G(\chi,\psi)|^2=q-1-\sum_{u\in\Fq^*,\,u\neq1}\chi(u)=q-1-(-1)=q.\qedhere
+\]
+\end{proof}
+
+\Cref{fig:gausswalk,fig:gausscircle} illustrate \cref{thm:gauss}: a Gauss sum
+is a sum of $q-1$ complex numbers of modulus $1$, yet there is so much
+cancellation that the total always has modulus exactly $\sqrt q$.
+
+% ---------------------------------------------------------------------------
+% FIGURE gausswalk: partial sums of the quadratic Gauss sum as a walk, p=101 and p=103
+% ---------------------------------------------------------------------------
+\begin{figure}[ht]
+  \centering
+  \includegraphics{gauss_walk_101.pdf}\hfill
+  \includegraphics{gauss_walk_103.pdf}
+  \caption{The quadratic Gauss sum as a walk: the partial sums $S_t=\sum_{x=1}^{t}\leg{x}\ee^{2\ii\pi x/p}$, $0\le t\le p-1$, for $p=101$ (left) and $p=103$ (right). The walk starts at $S_0=0$ (open dot) and ends at $S_{p-1}=G\bigl(\legd,\psi_1\bigr)$ (filled dot), on the dashed circle $|z|=\sqrt p$: at $\sqrt{101}$ on the real axis and at $\ii\sqrt{103}$ on the imaginary axis.}\label{fig:gausswalk}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+% FIGURE gausscircle: Gauss sums over F_61, one panel per character order m
+% ---------------------------------------------------------------------------
+\begin{figure}[ht]
+  \centering
+  \includegraphics{gauss_polygons_61.pdf}
+  \caption{Gauss sums over $\F_{61}$, one panel for each of the orders $m=2$, $3$, $4$, $5$, $6$ and $12$. In each panel, the black polygon joins the $m$ distinct values of $G(\chi,\psi_a)$, $a\in\F_{61}^*$, for the character $\chi:\theta^j\mapsto\ee^{2\ii\pi j/m}$ of order $m$, where $\theta=2$ generates $\F_{61}^*$; by \cref{lem:twist} it is a regular $m$-gon inscribed in the dashed circle $|z|=\sqrt{61}$ (\cref{thm:gauss}). The grey dots are the values of $G(\chi',\psi_a)$ for the other characters $\chi'$ of order $m$; there are none for $m=2$, since the Legendre symbol is the only character of order $2$.}\label{fig:gausscircle}
+\end{figure}
+
+We now work over $\Fp$ with $p$ an \textbf{odd} prime. Since $(\Fp,+)$ is
+cyclic, by \cref{prop:cyclic} the elements of $\dual{\Fp}$ are
+\[
+  \psi_j:\Fp\to\C^*,\qquad x\mapsto\ee^{2\ii\pi jx/p},\qquad 0\le j\le p-1
+\]
+(by a slight abuse, we identify a class in $\Fp$ with a representative, and we
+index $\psi_j$ by $j\in\Fp$).
+
+\begin{lemma}\label{lem:twist}
+For all $x\in\Fp^*$, $j\in\Fp$ and $\chi\in\dual{\Fp^*}$, we have
+$G(\chi,\psi_j)=\chi(x)\,G(\chi,\psi_{jx})$.
+\end{lemma}
+
+\begin{proof}
+With the change of variables $y=xu$ (valid since $x\neq0$),
+\[
+  G(\chi,\psi_j)=\sum_{y\in\Fp^*}\chi(y)\ee^{2\ii\pi jy/p}
+  =\sum_{u\in\Fp^*}\chi(xu)\ee^{2\ii\pi jxu/p}=\chi(x)\,G(\chi,\psi_{jx}).\qedhere
+\]
+\end{proof}
+
+% ===========================================================================
+\section{Diagonal equations over \texorpdfstring{$\Fp$}{Fp}}\label{sec:diagonal}
+% ===========================================================================
+
+Fix $n\in\N^*$ and $F\in\Fp[X_1,\dots,X_n]$. We wish to study
+\[
+  N(F,p)=\bigl|\{(x_1,\dots,x_n)\in\Fp^n\mid F(x_1,\dots,x_n)=0\}\bigr|.
+\]
+By \cref{cor:dual-orth} applied to $(\Fp,+)$,
+$x\mapsto\frac1p\sum_{\psi\in\dual{\Fp}}\psi(x)$ is the indicator of $\{0\}$,
+hence
+\begin{equation}\label{eq:count}
+  N(F,p)=\frac1p\sum_{(x_1,\dots,x_n)\in\Fp^n}\ \sum_{\psi\in\dual{\Fp}}\psi\bigl(F(x_1,\dots,x_n)\bigr)
+  =\frac1p\sum_{(x_1,\dots,x_n)\in\Fp^n}\ \sum_{j=0}^{p-1}\psi_j\bigl(F(x_1,\dots,x_n)\bigr).
+\end{equation}
+
+Fix a generator $\theta$ of the cyclic group $\Fp^*$. For $r\in\N^*$ and
+$x\in\Fp^*$, write $\nu_r(x)=|\{y\in\Fp^*\mid y^r=x\}|$.
+
+\begin{lemma}\label{lem:roots}
+Let $x=\theta^k$ with $0\le k\le p-2$, and let $\delta=\gcd(r,p-1)$. Then
+\[
+  \nu_r(x)=
+  \begin{cases}
+    \delta & \text{if } \delta\mid k,\\
+    0      & \text{otherwise.}
+  \end{cases}
+\]
+In particular $\nu_r=\nu_\delta$, and the set of $r$-th powers in $\Fp^*$ is
+the subgroup of $\delta$-th powers, of index $\delta$.
+\end{lemma}
+
+\begin{proof}
+Let $y=\theta^{k'}\in\Fp^*$. Then $y^r=x$ if and only if
+$rk'\equiv k\pmod{p-1}$. If this has a solution, $\delta\mid k$; thus if
+$\delta\nmid k$, $\nu_r(x)=0$. If $\delta\mid k$,
+\[
+  rk'\equiv k \pmod{p-1}
+  \iff \frac r\delta k'\equiv\frac k\delta\pmod{\frac{p-1}\delta}
+  \iff k'\equiv\Bigl(\frac r\delta\Bigr)^{-1}\frac k\delta\pmod{\frac{p-1}\delta},
+\]
+since $\frac r\delta$ is invertible modulo $\frac{p-1}\delta$. Thus $k'$ is
+determined modulo $\frac{p-1}{\delta}$, and there are exactly $\delta$
+admissible values of $k'$ modulo $p-1$.
+\end{proof}
+
+For $a\in\Fp^*$ and $r\in\N^*$, define $S(a,r)=\sum_{y\in\Fp}\psi_a(y^r)$.
+
+\begin{proposition}\label{prop:S}
+With $\delta=\gcd(r,p-1)$ and
+$\Gamma_\delta=\{\chi\in\dual{\Fp^*}\mid\chi\neq\chi_0,\ \chi^\delta=\chi_0\}$,
+we have
+\[
+  S(a,r)=\sum_{\chi\in\Gamma_\delta}G(\chi,\psi_a).
+\]
+Note that $|\Gamma_\delta|=\delta-1$.
+\end{proposition}
+
+\begin{proof}
+A character $\chi$ is determined by $\chi(\theta)$, and $\chi^\delta=\chi_0$ if
+and only if $\chi(\theta)^\delta=1$. Since $\delta\mid p-1$, the characters with
+$\chi^\delta=\chi_0$ are exactly the $\delta$ characters
+$\theta^k\mapsto\ee^{2\ii\pi mk/\delta}$, $0\le m\le\delta-1$. Summing this
+geometric progression in $m$ and comparing with \cref{lem:roots}, we get for
+every $x\in\Fp^*$
+\[
+  \nu_r(x)=\sum_{\chi^\delta=\chi_0}\chi(x).
+\]
+Grouping the terms of $S(a,r)$ according to the value $x=y^r$,
+\[
+  S(a,r)=\psi_a(0)+\sum_{x\in\Fp^*}\nu_r(x)\psi_a(x)
+  =1+\sum_{\chi^\delta=\chi_0}G(\chi,\psi_a)
+  =1+G(\chi_0,\psi_a)+\sum_{\chi\in\Gamma_\delta}G(\chi,\psi_a),
+\]
+and $G(\chi_0,\psi_a)=-1$ since $a\neq0$.
+\end{proof}
+
+We now state one of the main results.
+
+\begin{theorem}\label{thm:diag}
+Let $n\ge1$, let $a_1,\dots,a_n\in\Fp^*$ and $r_1,\dots,r_n\in\N^*$, and set
+$F(X_1,\dots,X_n)=\sum_{i=1}^n a_iX_i^{r_i}$ and $\delta_i=\gcd(r_i,p-1)$.
+Then
+\[
+  N(F,p)=p^{n-1}+\frac1p\sum_{j\in\Fp^*}\ \prod_{i=1}^n\ \sum_{\chi\in\Gamma_{\delta_i}}G(\chi,\psi_{a_ij}).
+\]
+\end{theorem}
+
+\begin{proof}
+In \eqref{eq:count}, the term $j=0$ contributes $p^n/p=p^{n-1}$. Let
+$\zeta=\ee^{2\ii\pi/p}$. Then
+\begin{align*}
+  N(F,p)
+  &=p^{n-1}+\frac1p\sum_{j=1}^{p-1}\ \sum_{(x_1,\dots,x_n)\in\Fp^n}\ \prod_{i=1}^n\zeta^{ja_ix_i^{r_i}}
+   =p^{n-1}+\frac1p\sum_{j=1}^{p-1}\prod_{i=1}^n\sum_{y\in\Fp}\zeta^{ja_iy^{r_i}}\\
+  &=p^{n-1}+\frac1p\sum_{j=1}^{p-1}\prod_{i=1}^nS(a_ij,r_i)
+   =p^{n-1}+\frac1p\sum_{j=1}^{p-1}\prod_{i=1}^n\sum_{\chi\in\Gamma_{\delta_i}}G(\chi,\psi_{a_ij})
+\end{align*}
+by \cref{prop:S}.
+\end{proof}
+
+\begin{remark}
+If some $\delta_i$ equals $1$ (i.e.\ $r_i$ is prime to $p-1$), then
+$\Gamma_{\delta_i}=\varnothing$ and $N(F,p)=p^{n-1}$ exactly. This is clear
+directly: $x\mapsto x^{r_i}$ is then a bijection of $\Fp$, so one can solve
+for $x_i$ uniquely given the other variables.
+\end{remark}
+
+Consider now the case $r_1=\dots=r_n=2$. We show in the appendix that there is
+a unique multiplicative character of order $2$ of $\Fp^*$, called the
+\emph{Legendre symbol} and denoted $\legd$; extended by $0$ at $0$, it is
+given for $a\in\Fp$ by
+\begin{equation}\label{eq:legendre}
+  \leg{a}=
+  \begin{cases}
+    0  & \text{if } a=0,\\
+    1  & \text{if } a \text{ is a nonzero square in } \Fp,\\
+    -1 & \text{otherwise.}
+  \end{cases}
+\end{equation}
+Since $r_i=2$ and $p$ is odd, $\delta_i=2$ and $\Gamma_{\delta_i}=\left\{\legd\right\}$ for
+all $i$. We can then compute $N(F,p)$ explicitly.
+
+\begin{lemma}\label{lem:quadpair}
+If $a,b\in\Fp^*$, then
+$G\left(\legd,\psi_a\right)\,G\left(\legd,\psi_b\right)=p\leg{-ab}$.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:twist} (with $x=a^{-1}$, resp.\ $x=-b^{-1}$, and since
+$\legd$ takes values in $\{\pm1\}$),
+$G\left(\legd,\psi_a\right)=\leg{a}G\left(\legd,\psi_1\right)$ and
+$G\left(\legd,\psi_b\right)=\leg{-b}G\left(\legd,\psi_{-1}\right)$. Since $\legd$ is real-valued
+and $\psi_{-1}=\overline{\psi_1}$,
+$G\left(\legd,\psi_{-1}\right)=\overline{G\left(\legd,\psi_1\right)}$. Hence
+\[
+  G\left(\legd,\psi_a\right)G\left(\legd,\psi_b\right)
+  =\leg{-ab}\bigl|G\left(\legd,\psi_1\right)\bigr|^2=p\leg{-ab}
+\]
+by \cref{thm:gauss}.
+\end{proof}
+
+We deduce:
+
+\begin{proposition}\label{prop:quadric}
+Let $p$ be an odd prime and $F(X_1,\dots,X_n)=\sum_{i=1}^na_iX_i^2$ with
+$a_1,\dots,a_n\in\Fp^*$. Then
+\[
+  N(F,p)=
+  \begin{cases}
+    p^{n-1} & \text{if $n$ is odd,}\\[4pt]
+    p^{n-1}+\leg{(-1)^{n/2}a_1\cdots a_n}(p-1)\,p^{\frac n2-1} & \text{if $n$ is even.}
+  \end{cases}
+\]
+\end{proposition}
+
+\begin{proof}
+Write $G_j=G\left(\legd,\psi_{j}\right)$. Grouping factors in pairs with \cref{lem:quadpair}
+and using $\leg{j^2}=1$ for $j\neq0$, we get for all $j\in\Fp^*$:
+
+\emph{If $n$ is even,}
+$\displaystyle\prod_{i=1}^nG_{a_ij}=p^{n/2}\leg{(-1)^{n/2}a_1\cdots a_n}$,
+independently of $j$, so by \cref{thm:diag}
+$N(F,p)=p^{n-1}+\frac{p-1}{p}\,p^{n/2}\leg{(-1)^{n/2}a_1\cdots a_n}$.
+
+\emph{If $n$ is odd,} pairing the first $n-1$ factors,
+\[
+  \prod_{i=1}^nG_{a_ij}
+  =p^{\frac{n-1}2}\leg{(-1)^{\frac{n-1}2}a_1\cdots a_{n-1}}G_{a_nj},
+\]
+so that
+\[
+  N(F,p)=p^{n-1}+p^{\frac{n-3}2}\leg{(-1)^{\frac{n-1}2}a_1\cdots a_{n-1}}\sum_{j=1}^{p-1}G_{a_nj}.
+\]
+The last sum vanishes:
+\[
+  \sum_{j\in\Fp^*}G_{a_nj}=\sum_{x\in\Fp^*}\leg{x}\sum_{j\in\Fp^*}\psi_1(a_njx)
+  =\sum_{x\in\Fp^*}\leg{x}\cdot(-1)=0,
+\]
+since $j\mapsto a_njx$ is a bijection of $\Fp^*$ and $\legd$ is a nontrivial
+character. Hence $N(F,p)=p^{n-1}$.
+\end{proof}
+
+For instance, for $n=2$ and $F=X^2+Y^2$ this gives $N=2p-1$ when
+$p\equiv1\pmod 4$ (two lines $Y=\pm\ii X$, where $\ii^2=-1$ in $\Fp$) and
+$N=1$ when $p\equiv3\pmod4$. \Cref{fig:quadric} checks \cref{prop:quadric}
+against a direct count.
+
+% ---------------------------------------------------------------------------
+% FIGURE quadric: discrepancy for sums of squares, n=2,3,4, against p
+% ---------------------------------------------------------------------------
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.32\textwidth]{discrepancy_2_200.pdf}\hfill
+  \includegraphics[width=0.32\textwidth]{discrepancy_3_200.pdf}\hfill
+  \includegraphics[width=0.32\textwidth]{discrepancy_4_200.pdf}
+  \caption{The normalised discrepancy $D_n(p)=\bigl(N(F,p)-p^{n-1}\bigr)/p^{\frac n2-1}$ for $F=X_1^2+\dots+X_n^2$, computed by a direct count, for the odd primes $p<200$ and $n=2,3,4$ (left to right); the dashed lines are $\pm(p-1)$. For $n=3$ it vanishes; for $n=2$ the points lie on the line $p-1$ when $p\equiv1\pmod4$ (filled dots) and on the line $-(p-1)$ when $p\equiv3\pmod4$ (open dots); for $n=4$ they lie on the line $p-1$, as predicted by \cref{prop:quadric}.}\label{fig:quadric}
+\end{figure}
+
+In the general case where $r_1,\dots,r_n$ are arbitrary, there is no closed
+formula of this kind in general. Nevertheless, the results established so far
+give an estimate with an explicit error bound, which is (the affine version of)
+Weil's theorem on diagonal equations \cite{Weil49}.
+
+\begin{theorem}\label{thm:weil}
+Under the assumptions of \cref{thm:diag},
+\[
+  \bigl|N(F,p)-p^{n-1}\bigr|\le\prod_{i=1}^n(\delta_i-1)\cdot(p-1)\,p^{\frac n2-1}
+  \le C\,(p-1)\,p^{\frac n2-1},
+  \qquad C=\prod_{i=1}^n(r_i-1).
+\]
+The constant $C$ depends only on the exponents $r_1,\dots,r_n$, not on $p$ nor
+on the coefficients $a_i$. Consequently $N(F,p)=p^{n-1}+O\bigl(p^{n/2}\bigr)$,
+uniformly in the coefficients; this is a genuine asymptotic as soon as $n\ge3$.
+\end{theorem}
+
+\begin{proof}
+By \cref{thm:diag} and the triangle inequality,
+\[
+  \bigl|N(F,p)-p^{n-1}\bigr|
+  \le\frac1p\sum_{j\in\Fp^*}\prod_{i=1}^n\sum_{\chi\in\Gamma_{\delta_i}}|G(\chi,\psi_{a_ij})|
+  =\frac1p\sum_{j\in\Fp^*}\prod_{i=1}^n(\delta_i-1)\sqrt p
+\]
+by \cref{thm:gauss} and $|\Gamma_{\delta_i}|=\delta_i-1$. This equals
+$\prod_i(\delta_i-1)\cdot(p-1)p^{\frac n2-1}$, and
+$\delta_i-1\le r_i-1$ since $\delta_i\mid r_i$.
+\end{proof}
+
+\Cref{prop:quadric} shows that the bound is attained for $n$ even and
+$r_i=2$, so it cannot be improved in general. \Cref{fig:weil} shows the bound
+at work in a case with no closed formula.
+
+% ---------------------------------------------------------------------------
+% FIGURE weil: normalised error of x^3+y^3+z^3=0 against p, with the Weil band
+% ---------------------------------------------------------------------------
+\begin{figure}[ht]
+  \centering
+  \includegraphics{diagonal_error_k3_n3_2000.pdf}
+  \caption{The normalised error $E(p)=\bigl(N(F,p)-p^2\bigr)/\bigl((p-1)\sqrt p\bigr)$ for $F=X^3+Y^3+Z^3$ and the $302$ odd primes $p<2000$, split according to $\delta=\gcd(3,p-1)$. \Cref{thm:weil} says $|E(p)|\le(\delta-1)^3$. For $\delta=1$ (open circles: $p\equiv2\pmod3$, and $p=3$) this gives $E(p)=0$. For $\delta=3$ (filled squares: $p\equiv1\pmod3$) it gives the band $|E|\le8$ (dashed lines); the computed values in fact satisfy $|E(p)|\le2$ (dotted lines), the largest being about $1.997$.}\label{fig:weil}
+\end{figure}
+
+% ===========================================================================
+\section{A Fourier-analytic method and the Fermat equation}\label{sec:fermat}
+% ===========================================================================
+
+Some of the methods used so far rely on the explicit description of the
+additive characters of $\Fp$ (see \cref{sec:comments}). We now present a more
+general method, following Babai \cite{Babai}, for equations over an arbitrary
+finite abelian group $G$, which we then apply to the equation $x^k+y^k=z^k$
+over any finite field $\Fq$.
+
+\subsection{Framework and general results}
+
+Let $G$ be a finite abelian group \textbf{written additively}, $m\in\N^*$,
+$A_1,\dots,A_m\subset G$ and $a\in G$. We study the equation
+$x_1+\dots+x_m=a$ with $x_i\in A_i$ for all $i\in\intint1m$, and let $N$ be its
+number of solutions. Replacing $A_1$ by $A_1-a$ does not change $N$ nor any
+$|A_i|$, so we may assume $a=0$. By \cref{cor:dual-orth},
+\begin{align*}
+  N&=\frac1{|G|}\sum_{\chi\in\Gh}\ \sum_{(x_1,\dots,x_m)\in A_1\times\dots\times A_m}\chi(x_1+\dots+x_m)\\
+  &=\frac{|A_1|\cdots|A_m|}{|G|}
+   +\frac1{|G|}\sum_{\chi\neq\chi_0}\ \sum_{(x_1,\dots,x_m)\in A_1\times\dots\times A_m}\chi(x_1)\cdots\chi(x_m).
+\end{align*}
+For each $\chi$, the inner sum factors as
+$\prod_{i=1}^m\sum_{x\in A_i}\chi(x)=\prod_{i=1}^m\hat f_{A_i}(\chi)$, where
+$f_A$ is the indicator function of $A\subset G$. Therefore
+\[
+  N=\frac{|A_1|\cdots|A_m|}{|G|}+R,\qquad
+  R=\frac1{|G|}\sum_{\chi\in\Gh,\ \chi\neq\chi_0}\ \prod_{i=1}^m\hat f_{A_i}(\chi).
+\]
+Our goal is to bound the remainder $R$. To this end, for $A\subset G$ define
+\[
+  \Phi(A)=\max\bigl\{|\hat f_A(\chi)|:\chi\in\Gh,\ \chi\neq\chi_0\bigr\}.
+\]
+We now restrict to $m=3$.
+
+\begin{theorem}\label{thm:babai}
+Let $A_1,A_2,A_3\subset G$ be nonempty and assume
+\[
+  \frac{\Phi(A_3)}{|A_3|}<\frac{\sqrt{|A_1|\,|A_2|}}{|G|}.
+\]
+Then for every $a\in G$, the equation $x_1+x_2+x_3=a$ with $x_i\in A_i$ has at
+least one solution. More precisely,
+$\left|N-\frac{|A_1||A_2||A_3|}{|G|}\right|\le\Phi(A_3)\sqrt{|A_1||A_2|}$.
+\end{theorem}
+
+\begin{proof}
+It suffices to show $|R|<\frac{|A_1||A_2||A_3|}{|G|}$. We have
+\begin{align*}
+  |R|&\le\frac{\Phi(A_3)}{|G|}\sum_{\chi\neq\chi_0}|\hat f_{A_1}(\chi)||\hat f_{A_2}(\chi)|
+  \le\frac{\Phi(A_3)}{|G|}\sum_{\chi\in\Gh}|\hat f_{A_1}(\chi)||\hat f_{A_2}(\chi)|\\
+  &\le\frac{\Phi(A_3)}{|G|}\sqrt{\sum_{\chi\in\Gh}|\hat f_{A_1}(\chi)|^2}\sqrt{\sum_{\chi\in\Gh}|\hat f_{A_2}(\chi)|^2}
+\end{align*}
+by the Cauchy--Schwarz inequality. By \cref{lem:parseval},
+$\sum_{\chi}|\hat f_{A_i}(\chi)|^2=|G||A_i|$, hence
+\[
+  |R|\le\Phi(A_3)\sqrt{|A_1||A_2|}<\frac{|A_1||A_2||A_3|}{|G|}.\qedhere
+\]
+\end{proof}
+
+\subsection{Application to the Fermat equation over \texorpdfstring{$\Fq$}{Fq}}
+
+We take $G=(\Fq,+)$. For the moment, $A_1$ and $A_2$ are arbitrary. Fix
+$k\in\N^*$ and set $A_3=H_k=\{x^k:x\in\Fq^*\}$. Since $\Fq^*$ is cyclic,
+\cref{lem:roots} holds verbatim with $p$ replaced by $q$, so
+$H_k=H_d$ with $d=\gcd(k,q-1)$. Until \cref{thm:fermat} we therefore assume
+$k\mid q-1$; then $H_k$ is a subgroup of index $k$ of $\Fq^*$ and
+$|H_k|=\frac{q-1}k$.
+
+Let $N$ be the number of solutions of $x+y=z^k$ with $x\in A_1$, $y\in A_2$,
+$z\in\Fq^*$, and $N'$ the number of solutions of $x+y=u$ with $x\in A_1$,
+$y\in A_2$, $u\in H_k$.
+
+\begin{lemma}\label{lem:NN}
+We have $N=kN'$.
+\end{lemma}
+
+\begin{proof}
+By \cref{lem:roots} (over $\Fq$, with $\delta=k$), every $u\in H_k$ has exactly
+$k$ preimages under $z\mapsto z^k$.
+\end{proof}
+
+\begin{proposition}\label{prop:PhiH}
+For every nontrivial $\psi\in\dual{\Fq}$,
+$|\hat f_{H_k}(\psi)|\le\frac{1+(k-1)\sqrt q}{k}$. In particular
+$\Phi(H_k)<\sqrt q$.
+\end{proposition}
+
+\begin{proof}
+The quotient $\Fq^*/H_k$ has order $k$, hence exactly $k$ characters; composing
+them with the projection $x\mapsto xH_k$ gives $k$ distinct characters
+$\chi_0,\chi_1,\dots,\chi_{k-1}$ of $\Fq^*$, with $\chi_0$ trivial. For any
+$\psi\in\dual{\Fq}$,
+\[
+  \sum_{i=0}^{k-1}G(\chi_i,\psi)=\sum_{x\in\Fq^*}\psi(x)\sum_{i=0}^{k-1}\chi_i(x).
+\]
+By \cref{cor:dual-orth} applied to the group $\Fq^*/H_k$, the inner sum equals
+$k$ if $x\in H_k$ and $0$ otherwise, so
+\[
+  \sum_{i=0}^{k-1}G(\chi_i,\psi)=k\sum_{x\in H_k}\psi(x)=k\,\hat f_{H_k}(\psi).
+\]
+If $\psi\neq\psi_0$, then $|G(\chi_0,\psi)|=1$ and $|G(\chi_i,\psi)|=\sqrt q$ for
+$i\ge1$ by \cref{thm:gauss}, hence
+\[
+  |\hat f_{H_k}(\psi)|\le\frac1k\sum_{i=0}^{k-1}|G(\chi_i,\psi)|=\frac{1+(k-1)\sqrt q}k<\sqrt q.\qedhere
+\]
+\end{proof}
+
+\Cref{prop:PhiH} says that the set of $k$-th powers has a flat Fourier
+spectrum: no Fourier coefficient is large. This is what makes
+\cref{thm:babai} applicable, and it fails for most sets of the same size, for
+instance an interval (\cref{fig:spectrum}).
+
+% ---------------------------------------------------------------------------
+% FIGURE spectrum: Fourier spectrum of the cubes in F_1009 vs an interval; Gauss periods for d | p-1
+% ---------------------------------------------------------------------------
+\begin{figure}[ht]
+  \centering
+  \includegraphics{spectrum_sets_k3_p1009.pdf}\hfill
+  \includegraphics{spectrum_periods_p1009.pdf}
+  \caption{Left: $|\hat f_A(\psi_a)|$ for $p=1009$ and $1\le a\le p-1$, on a logarithmic scale, for the set $H_3$ of the $336$ cubes in $\F_{1009}^*$ (blue) and for the interval $I=\{1,\dots,336\}$ of the same size (grey); the dashed line is $\sqrt p$. The cubes take only three values, about $5.5$, $15.5$ and $20.0$, all below the bound $\frac{1+2\sqrt p}{3}\approx21.5$ of \cref{prop:PhiH}: these are the Gauss periods, since $\hat f_{H_3}(\psi_a)$ depends only on the coset $aH_3$. The interval reaches about $278\approx8.75\sqrt p$ at $a=\pm1$ and is large only near the edges $a\approx0$ and $a\approx p$; its three branches correspond to the residue of $a$ modulo $3$, because $|I|=\frac{p-1}3$. Right: for each divisor $d\le24$ of $p-1$, the moduli $|\eta|$ of the $d$ distinct values $\eta$ of $\hat f_{H_d}(\psi_a)$, $a\in\F_{1009}^*$ (dots), against $\sqrt p$ (dashed), the bound $\frac{1+(d-1)\sqrt p}{d}$ of \cref{prop:PhiH} (dotted) and the root-mean-square $\sqrt{(p-\frac{p-1}d)/d}$ of these moduli, given by \cref{lem:parseval} (grey curve).}\label{fig:spectrum}
+\end{figure}
+
+\begin{theorem}\label{thm:sets}
+Assume $k\mid q-1$, let $A_1,A_2\subset\Fq$ be nonempty, and put
+$l_i=\frac{q-1}{|A_i|}$. If $q\ge k^2l_1l_2+4$, then the equation $x+y=z^k$ with
+$x\in A_1$, $y\in A_2$, $z\in\Fq^*$ has at least one solution.
+\end{theorem}
+
+\begin{proof}
+By \cref{thm:babai}, \cref{lem:NN} and \cref{prop:PhiH},
+\[
+  \left|N'-\frac{|A_1||A_2||H_k|}{q}\right|
+  =\left|\frac Nk-\frac{|A_1||A_2|(q-1)}{kq}\right|
+  \le\Phi(H_k)\sqrt{|A_1||A_2|}<\sqrt{q\,|A_1||A_2|},
+\]
+hence, writing $M=\frac{|A_1||A_2|(q-1)}{q}$,
+\[
+  |N-M|<k\sqrt{q\,|A_1||A_2|}
+  =k\,|A_1||A_2|\sqrt{\frac{l_1l_2\,q}{(q-1)^2}}
+  \le|A_1||A_2|\sqrt{\frac{(q-4)\,q}{(q-1)^2}},
+\]
+using $|A_1||A_2|=\frac{(q-1)^2}{l_1l_2}$ and $k^2l_1l_2\le q-4$. Now
+\[
+  (q-1)^4-q^3(q-4)=6q^2-4q+1>0,
+  \quad\text{so}\quad
+  \frac{(q-4)\,q}{(q-1)^2}\le\frac{(q-1)^2}{q^2}.
+\]
+Hence $|N-M|<|A_1||A_2|\frac{q-1}q=M$, and therefore $N>0$.
+\end{proof}
+
+Finally, take $A_1=A_2=H_k$, so that $l_1=l_2=k$.
+
+\begin{theorem}\label{thm:fermat}
+Let $k\in\N^*$ and let $\Fq$ be a finite field with $q\ge k^4+4$. Then the
+equation $x^k+y^k=z^k$ has a solution in $\Fq$ with $xyz\neq0$.
+\end{theorem}
+
+\begin{proof}
+Let $d=\gcd(k,q-1)$, so that $H_k=H_d$ and $q\ge k^4+4\ge d^4+4$. By
+\cref{thm:sets} applied with $d$ in place of $k$ and $A_1=A_2=H_d$, there exist
+$u,v\in H_d$ and $w\in\Fq^*$ with $u+v=w^d$. Since $H_d=H_k$, write $u=x^k$,
+$v=y^k$ and $w^d=z^k$ with $x,y,z\in\Fq^*$.
+\end{proof}
+
+The threshold $k^4+4$ is what the method gives, not necessarily the truth;
+\cref{fig:threshold} compares it with the actual threshold over prime fields.
+
+% ---------------------------------------------------------------------------
+% FIGURE threshold: exceptional primes for x^k+y^k=z^k (largest in black) against k^4+4
+% ---------------------------------------------------------------------------
+\begin{figure}[ht]
+  \centering
+  \includegraphics{threshold_kmax8.pdf}
+  \caption{For $2\le k\le8$, the exceptional primes, i.e.\ the primes $p$ for which $x^k+y^k=z^k$ has no solution with $xyz\neq0$ in $\Fp$ (grey dots), the largest of them for each $k$ (black dots), and the bound $k^4+4$ of \cref{thm:fermat} (curve), on a logarithmic vertical scale. By \cref{thm:fermat} there are no exceptional primes $p\ge k^4+4$, so searching below $k^4+4$ finds all of them. The largest one, $491$ for $k=7$, is well below $7^4+4=2405$.}\label{fig:threshold}
+\end{figure}
+
+\begin{remark}
+The order of magnitude $q\approx k^4$ is the natural one for this method. The
+Hasse--Weil bound for the Fermat curve, of genus $\frac{(k-1)(k-2)}2$, gives a
+result of the same order; Schur's original argument for $\Fp$ \cite{Schur16} is
+combinatorial (it is the starting point of Ramsey theory).
+\end{remark}
+
+% ===========================================================================
+\section{Arbitrary finite fields}\label{sec:comments}
+% ===========================================================================
+
+Let $q=p^s$. The methods of \cref{sec:diagonal} do not apply verbatim
+to $\Fq$ when $s\ge2$: they use an explicit list of the additive characters,
+and $(\Fq,+)\simeq(\Z/p\Z)^s$ is then not cyclic, so
+\cref{prop:cyclic} does not apply. (\Cref{thm:gauss} holds over every $\Fq$; it
+is \cref{lem:twist} that needs an explicit parametrisation of $\dual{\Fq}$.)
+The additive characters of $\Fq$ can, however, be described
+using the \emph{trace} from $\Fq$ to $\Fp$, the $\Fp$-linear map
+\[
+  \Tr:\Fq\to\Fp,\qquad x\mapsto x+x^p+\dots+x^{p^{s-1}}.
+\]
+Define the \emph{canonical additive character}
+\[
+  \psi_1:\Fq\to\C^*,\qquad x\mapsto\ee^{2\ii\pi\Tr(x)/p}.
+\]
+Then for every $\psi\in\dual{\Fq}$ there is a unique $a\in\Fq$ such that
+$\psi(x)=\psi_1(ax)$ for all $x\in\Fq$ \cite[Thm.~5.7]{LidlNiederreiter}.
+With $\psi_a:=\psi_1(a\,\cdot)$, \cref{lem:twist} holds verbatim over $\Fq$, and
+one obtains results entirely analogous to those of \cref{sec:diagonal} over any finite
+field; for instance \cref{prop:quadric} holds over $\Fq$, $q$ odd, with $\legd$
+replaced by the quadratic character of $\Fq^*$
+\cite[Ch.~6, \S2]{LidlNiederreiter}.
+
+% ===========================================================================
+\newpage
+\appendix
+\section{The Legendre symbol}\label{app:legendre}
+% ===========================================================================
+
+Let $p$ be an odd prime.
+
+\subsection*{Existence and uniqueness of the character of order $2$}
+Since $\Fp^*$ is cyclic of order $p-1$, so is $\dual{\Fp^*}$
+(\cref{prop:cyclic}); let $\chi$ be a generator. If $\lambda=\chi^k$, with
+$0<k<p-1$, has order $2$, then $\chi^{2k}=\chi_0$, so $p-1\mid2k$ because $\chi$
+has order $p-1$. Thus $k=\frac{p-1}2k'$ with $k'\in\N$, and $0<k<p-1$ forces
+$k'=1$, i.e.\ $\lambda=\chi^{(p-1)/2}$. Conversely $\chi^{(p-1)/2}$ has order
+exactly $2$. This proves existence and uniqueness.
+
+\subsection*{The Legendre symbol is this character}
+We prove Euler's criterion:
+\[
+  \forall x\in\Fp^*,\qquad \leg{x}=x^{\frac{p-1}2}.
+\]
+If $x=y^2\in\Fp^*$, then $x^{\frac{p-1}2}=y^{p-1}=1$. Since $p$ is odd, the
+homomorphism $y\mapsto y^2$ of $\Fp^*$ has kernel $\{-1,1\}$ of cardinality $2$,
+so there are exactly $\frac{p-1}2$ nonzero squares. They are all roots of
+$X^{\frac{p-1}2}-1$, which has at most $\frac{p-1}2$ roots, so its roots are
+exactly the nonzero squares: $x^{\frac{p-1}2}=1$ if and only if $x$ is a square.
+If $x$ is not a square, then $\bigl(x^{\frac{p-1}2}\bigr)^2=x^{p-1}=1$ and
+$x^{\frac{p-1}2}\neq1$, hence $x^{\frac{p-1}2}=-1$.
+
+It follows that $\legd$ is a homomorphism $\Fp^*\to\{\pm1\}$, nontrivial since
+not every element is a square, hence it is the character of order $2$ of
+$\Fp^*$.
+
+% ===========================================================================
+\begin{thebibliography}{99}
+% ===========================================================================
+
+\bibitem{Arnaudies}
+J.-M. Arnaudiès,
+\emph{Problèmes de préparation à l'agrégation de mathématiques. 1. Algèbre~:
+groupes, arithmétique},
+Ellipses, Paris, 1997.
+
+\bibitem{Babai}
+L. Babai,
+\emph{The Fourier Transform and Equations over Finite Abelian Groups: An
+Introduction to the Method of Trigonometric Sums},
+lecture notes, University of Chicago, 1989.
+\url{https://people.cs.uchicago.edu/~laci/reu02/fourier.pdf}
+
+\bibitem{IrelandRosen}
+K. Ireland and M. Rosen,
+\emph{A Classical Introduction to Modern Number Theory}, 2nd ed.,
+Graduate Texts in Mathematics 84, Springer, New York, 1990.
+(Chapters 8 and 10.)
+
+\bibitem{LidlNiederreiter}
+R. Lidl and H. Niederreiter,
+\emph{Finite Fields}, 2nd ed.,
+Encyclopedia of Mathematics and its Applications 20,
+Cambridge University Press, 1997.
+
+\bibitem{Peyre}
+G. Peyré,
+\emph{L'algèbre discrète de la transformée de Fourier},
+Ellipses, Paris, 2004.
+English adaptation: \emph{The Discrete Algebra of the Fourier Transform},
+\url{https://mathematical-tours.github.io/daft}
+
+\bibitem{Schur16}
+I. Schur,
+Über die Kongruenz $x^m+y^m\equiv z^m \pmod p$,
+\emph{Jahresbericht der Deutschen Mathematiker-Vereinigung} \textbf{25} (1916),
+114--117.
+
+\bibitem{Serre}
+J.-P. Serre,
+\emph{Cours d'arithmétique},
+Presses Universitaires de France, Paris, 1970.
+English translation: \emph{A Course in Arithmetic},
+Graduate Texts in Mathematics 7, Springer, 1973.
+
+\bibitem{Untrau}
+T. Untrau,
+\emph{Dualité des groupes abéliens finis et comptage de points},
+expository note, ENS Rennes.
+\url{https://perso.eleves.ens-rennes.fr/people/theo.untrau/dualitecomptage.pdf}
+
+\bibitem{Weil49}
+A. Weil,
+Numbers of solutions of equations in finite fields,
+\emph{Bull. Amer. Math. Soc.} \textbf{55} (1949), 497--508.
+\href{https://doi.org/10.1090/S0002-9904-1949-09219-4}{doi:10.1090/S0002-9904-1949-09219-4}
+
+\end{thebibliography}
+
+\end{document}
