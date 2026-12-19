@@ -1,6 +1,6 @@
 # Number of solutions of equations over finite fields
 
-An expository note on counting the solutions of polynomial equations over finite fields with characters and the discrete Fourier transform. It shows how to estimate, and in some cases compute exactly, the number of solutions of $a_1x_1^{r_1}+\dots+a_nx_n^{r_n}=0$ over $\mathbb{F}_p$, which gives the affine form of Weil's theorem on diagonal equations. It then presents a second, more flexible method, due to Babai, which shows that for every $k \ge 1$ the Fermat equation $x^k+y^k=z^k$ has a solution with $xyz \neq 0$ in every finite field $\mathbb{F}_q$ with $q \ge k^4+4$.
+An expository note on counting the solutions of polynomial equations over finite fields with characters and the discrete Fourier transform. It shows how to estimate, and in some cases compute exactly, the number of solutions of $`a_1x_1^{r_1}+\dots+a_nx_n^{r_n}=0`$ over $`\mathbb{F}_p`$, which gives the affine form of Weil's theorem on diagonal equations. It then presents a second, more flexible method, due to Babai, which shows that for every $`k \ge 1`$ the Fermat equation $`x^k+y^k=z^k`$ has a solution with $`xyz \neq 0`$ in every finite field $`\mathbb{F}_q`$ with $`q \ge k^4+4`$.
 
 **📄 Read the note: [paper/paper.pdf](paper/paper.pdf)**
 
@@ -18,7 +18,7 @@ This repository holds the LaTeX source and the Python scripts that compute and d
   <img src="figures/png/solutions_3_103.png" width="40%" alt="Solutions of x^3 + y^3 = 1 over F_103">
 </p>
 
-The solutions of $x^2+y^2=1$ and $x^3+y^3=1$ in $\mathbb{F}_{103}^2$: $N = 104$ and $N = 114$ points, both close to $p = 103$.
+The solutions of $`x^2+y^2=1`$ and $`x^3+y^3=1`$ in $`\mathbb{F}_{103}^2`$: $`N = 104`$ and $`N = 114`$ points, both close to $`p = 103`$.
 
 ### A Gauss sum as a walk
 
@@ -28,15 +28,27 @@ The solutions of $x^2+y^2=1$ and $x^3+y^3=1$ in $\mathbb{F}_{103}^2$: $N = 104$ 
   <img src="figures/png/gauss_walk_103.png" width="40%" alt="Quadratic Gauss sum walk, p = 103">
 </p>
 
-The partial sums $S_t = \sum_{x \le t} \left(\frac{x}{p}\right) e^{2i\pi x/p}$ add up $p-1$ unit vectors, yet the walk ends exactly on the circle $\lvert z\rvert = \sqrt{p}$: at $\sqrt{101}$ and at $i\sqrt{103}$.
+The partial sums
 
-### Every Gauss sum has modulus $\sqrt{p}$
+```math
+S_t = \sum_{x=1}^{t} \left(\frac{x}{p}\right) e^{2i\pi x/p}, \qquad 0 \le t \le p-1,
+```
+
+add up $`p-1`$ unit vectors, yet the walk ends exactly on the circle $`|z| = \sqrt{p}`$: at $`\sqrt{101}`$ and at $`i\sqrt{103}`$.
+
+### Every Gauss sum has modulus √p
 
 <p align="center">
   <img src="figures/png/gauss_polygons_61.png" width="80%" alt="Gauss sums over F_61, one panel per character order">
 </p>
 
-$\lvert G(\chi,\psi)\rvert = \sqrt{p}$ for nontrivial $\chi, \psi$, and $G(\chi,\psi_a) = \overline{\chi(a)}\, G(\chi,\psi_1)$. So for a character $\chi$ of order $m$, the values $G(\chi,\psi_a)$, $a \in \mathbb{F}_{61}^*$, form a regular $m$-gon on the circle of radius $\sqrt{61}$.
+For nontrivial characters $`\chi`$ and $`\psi`$,
+
+```math
+|G(\chi,\psi)| = \sqrt{p}, \qquad G(\chi,\psi_a) = \overline{\chi(a)}\, G(\chi,\psi_1).
+```
+
+So for a character $`\chi`$ of order $`m`$, the values $`G(\chi,\psi_a)`$, $`a \in \mathbb{F}_{61}^*`$, form a regular $`m`$-gon on the circle of radius $`\sqrt{61}`$.
 
 ### Sums of squares: an exact formula
 
@@ -46,7 +58,13 @@ $\lvert G(\chi,\psi)\rvert = \sqrt{p}$ for nontrivial $\chi, \psi$, and $G(\chi,
   <img src="figures/png/discrepancy_4_200.png" width="31%" alt="Discrepancy for n = 4">
 </p>
 
-For $x_1^2+\dots+x_n^2=0$ over $\mathbb{F}_p$: $N = p^{n-1}$ if $n$ is odd, and $N = p^{n-1} + \left(\frac{(-1)^{n/2}}{p}\right)(p-1)\,p^{n/2-1}$ if $n$ is even. The plots show $D_n(p) = (N - p^{n-1})/p^{n/2-1}$ computed by direct count.
+For $`x_1^2+\dots+x_n^2=0`$ over $`\mathbb{F}_p`$,
+
+```math
+N = \begin{cases} p^{n-1} & \text{if } n \text{ is odd,} \\[4pt] p^{n-1} + \left(\dfrac{(-1)^{n/2}}{p}\right)(p-1)\,p^{n/2-1} & \text{if } n \text{ is even.} \end{cases}
+```
+
+The plots show the normalised discrepancy $`D_n(p) = (N - p^{n-1})/p^{n/2-1}`$, computed by a direct count.
 
 ### The Weil bound for diagonal equations
 
@@ -54,7 +72,13 @@ For $x_1^2+\dots+x_n^2=0$ over $\mathbb{F}_p$: $N = p^{n-1}$ if $n$ is odd, and 
   <img src="figures/png/diagonal_error_k3_n3_2000.png" width="85%" alt="Normalised error for x^3 + y^3 + z^3 = 0">
 </p>
 
-$\lvert N - p^{n-1}\rvert \le \prod_i (\delta_i - 1)\,(p-1)\,p^{n/2-1}$ with $\delta_i = \gcd(r_i, p-1)$. For $x^3+y^3+z^3=0$ this gives $\lvert E(p)\rvert \le 8$ (dashed); the computed values for $p < 2000$ stay within $2$ (dotted).
+With $`\delta_i = \gcd(r_i, p-1)`$,
+
+```math
+\bigl|N - p^{n-1}\bigr| \le \prod_{i=1}^{n} (\delta_i - 1)\,(p-1)\,p^{n/2-1}.
+```
+
+For $`x^3+y^3+z^3=0`$ this gives $`|E(p)| \le 8`$ (dashed); the computed values for $`p < 2000`$ stay within $`2`$ (dotted).
 
 ### Flat Fourier spectra: k-th powers and Gauss periods
 
@@ -64,15 +88,21 @@ $\lvert N - p^{n-1}\rvert \le \prod_i (\delta_i - 1)\,(p-1)\,p^{n/2-1}$ with $\d
   <img src="figures/png/spectrum_periods_p1009.png" width="40%" alt="Gauss periods for the divisors d of 1008">
 </p>
 
-The Fourier coefficients of the set $H_k$ of $k$-th powers are the Gauss periods, and $\lvert \hat f_{H_k}(\psi)\rvert \le \frac{1+(k-1)\sqrt{q}}{k} < \sqrt{q}$. An interval of the same size, by contrast, reaches $\approx 8.75\sqrt{p}$.
+The Fourier coefficients of the set $`H_k`$ of $`k`$-th powers are the Gauss periods, and when $`k \mid q-1`$,
 
-### Fermat's equation over $\mathbb{F}_q$
+```math
+\bigl|\hat f_{H_k}(\psi)\bigr| \le \frac{1+(k-1)\sqrt{q}}{k} < \sqrt{q} \qquad (\psi \neq \psi_0).
+```
+
+An interval of the same size, by contrast, reaches $`\approx 8.75\sqrt{p}`$.
+
+### Fermat's equation over finite fields
 
 <p align="center">
   <img src="figures/png/threshold_kmax8.png" width="55%" alt="Exceptional primes for Fermat's equation against k^4 + 4">
 </p>
 
-For every $k$, $x^k+y^k=z^k$ has a solution with $xyz \ne 0$ in $\mathbb{F}_q$ whenever $q \ge k^4+4$. The grey dots are the primes with no such solution, and the largest for each $k$ is drawn in black, far below $k^4+4$.
+For every $`k`$, $`x^k+y^k=z^k`$ has a solution with $`xyz \ne 0`$ in $`\mathbb{F}_q`$ whenever $`q \ge k^4+4`$. The grey dots are the primes with no such solution, and the largest for each $`k`$ is drawn in black, far below $`k^4+4`$.
 
 ---
 
@@ -97,13 +127,13 @@ For every $k$, $x^k+y^k=z^k$ has a solution with $xyz \ne 0$ in $\mathbb{F}_q$ w
 
 | Script | What it computes | Output in `figures/` | Figure in the note |
 |---|---|---|---|
-| `solutions.py` | solutions of $x^k+y^k=1$ in $\mathbb{F}_p^2$ | `solutions_{k}_{p}.pdf`, $k=2,\dots,5$, $p=101,103$ | Fig. 1 (`solutions_2_103`, `solutions_3_103`) |
+| `solutions.py` | solutions of $`x^k+y^k=1`$ in $`\mathbb{F}_p^2`$ | `solutions_{k}_{p}.pdf`, $`k=2,\dots,5`$, $`p=101,103`$ | Fig. 1 (`solutions_2_103`, `solutions_3_103`) |
 | `quadratic_gauss_sums.py` | Legendre symbol, partial sums of the quadratic Gauss sum | `gauss_walk_101.pdf`, `gauss_walk_103.pdf` | Fig. 2 |
-| `gauss_sums.py` | all Gauss sums $G(\chi_k,\psi_l)$ over $\mathbb{F}_p$ via a discrete log table | `gauss_polygons_61.pdf` | Fig. 3 |
-| `quadratic_discrepancies.py` | $N$ for sums of $n$ squares, by convolving square-root counts | `discrepancy_{n}_200.pdf`, $n=2,\dots,7$ | Fig. 4 ($n=2,3,4$) |
-| `diagonal_forms.py` | $N$ for $x_1^k+\dots+x_n^k=0$, normalised error vs. the Weil bound | `diagonal_error_k{3,4,5}_n3_2000.pdf` | Fig. 5 (`k3`) |
-| `spectrum.py` | Fourier coefficients of $H_k$ and of an interval, Gauss periods | `spectrum_sets_k3_p1009.pdf`, `spectrum_periods_p1009.pdf` | Fig. 6 |
-| `fermat_wiles.py` | primes $p < k^4+4$ where $x^k+y^k=z^k$ has no solution with $xyz\ne0$ | `threshold_kmax8.pdf` | Fig. 7 |
+| `gauss_sums.py` | all Gauss sums $`G(\chi_k,\psi_l)`$ over $`\mathbb{F}_p`$ via a discrete log table | `gauss_polygons_61.pdf` | Fig. 3 |
+| `quadratic_discrepancies.py` | $`N`$ for sums of $`n`$ squares, by convolving square-root counts | `discrepancy_{n}_200.pdf`, $`n=2,\dots,7`$ | Fig. 4 ($`n=2,3,4`$) |
+| `diagonal_forms.py` | $`N`$ for $`x_1^k+\dots+x_n^k=0`$, normalised error vs. the Weil bound | `diagonal_error_k{3,4,5}_n3_2000.pdf` | Fig. 5 (`k3`) |
+| `spectrum.py` | Fourier coefficients of $`H_k`$ and of an interval, Gauss periods | `spectrum_sets_k3_p1009.pdf`, `spectrum_periods_p1009.pdf` | Fig. 6 |
+| `fermat_wiles.py` | primes $`p < k^4+4`$ where $`x^k+y^k=z^k`$ has no solution with $`xyz\ne0`$ | `threshold_kmax8.pdf` | Fig. 7 |
 
 The scripts share a few helpers: `powers_mod` (from `solutions.py`), `convolve_mod_p` and `all_primes_less_than_n` (from `quadratic_discrepancies.py`), and `kth_powers` (from `spectrum.py`).
 
@@ -157,9 +187,23 @@ latexmk -pdf paper.tex
 
 ---
 
-## The method in one paragraph
+## The method in a few lines
 
-A *character* of a finite abelian group $G$ is a homomorphism $\chi : G \to \mathbb{C}^*$. The characters form an orthonormal basis of the functions on $G$, so every function has a Fourier expansion, and averaging all the characters gives the indicator of the identity: $\frac{1}{\lvert G\rvert}\sum_\chi \chi(x) = [x = 0]$. Applied to $(\mathbb{F}_p,+)$, this turns the number of solutions of $F(x_1,\dots,x_n)=0$ into a sum of exponential sums, which for diagonal equations factor into Gauss sums $G(\chi,\psi)=\sum_x \chi(x)\psi(x)$. Each Gauss sum has modulus exactly $\sqrt{p}$, and that is the whole source of the error term. The scripts count the same quantities directly: if $c[r] = \lvert\lbrace x : x^k = r\rbrace\rvert$ is the root-count vector, then the number of solutions of $x_1^k+\dots+x_n^k = r$ is the $n$-fold cyclic convolution $c^{*n}[r]$. The Fourier transform diagonalises this convolution, and $\hat c(\psi_a) = 1 + \sum_{\chi \neq \chi_0,\ \chi^{\delta} = \chi_0} G(\chi,\psi_a)$ brings back the Gauss sums. Babai's method for Fermat's equation applies the same idea to $x + y = u$ with $x, y, u$ in prescribed sets: it bounds the error term by the largest nontrivial Fourier coefficient of one set, through Cauchy–Schwarz and Parseval.
+A *character* of a finite abelian group $`G`$ is a homomorphism $`\chi : G \to \mathbb{C}^*`$. The characters form an orthonormal basis of the functions on $`G`$, so every function has a Fourier expansion, and averaging all the characters gives the indicator of the identity:
+
+```math
+\frac{1}{|G|}\sum_{\chi \in \widehat{G}} \chi(x) = \begin{cases} 1 & \text{if } x = 0, \\ 0 & \text{otherwise.} \end{cases}
+```
+
+Applied to $`(\mathbb{F}_p,+)`$, this turns the number of solutions of $`F(x_1,\dots,x_n)=0`$ into a sum of exponential sums, which for diagonal equations factor into Gauss sums $`G(\chi,\psi)=\sum_x \chi(x)\psi(x)`$. Each Gauss sum has modulus exactly $`\sqrt{p}`$, and that is the whole source of the error term.
+
+The scripts count the same quantities directly. If $`c[r] = |\{x : x^k = r\}|`$ is the root-count vector, then the number of solutions of $`x_1^k+\dots+x_n^k = r`$ is the $`n`$-fold cyclic convolution $`c^{*n}[r]`$. The Fourier transform diagonalises this convolution, and with $`\delta = \gcd(k, p-1)`$ it brings back the Gauss sums:
+
+```math
+\hat c(\psi_a) = 1 + \sum_{\substack{\chi \neq \chi_0 \\ \chi^{\delta} = \chi_0}} G(\chi,\psi_a) \qquad (a \neq 0).
+```
+
+Babai's method for Fermat's equation applies the same idea to $`x + y = u`$ with $`x, y, u`$ in prescribed sets: it bounds the error term by the largest nontrivial Fourier coefficient of one set, through Cauchy–Schwarz and Parseval.
 
 ## References
 
